@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 이름은 MT - 사전예약</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        /* 기본 스타일 초기화 */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { 
+            height: 100%; 
+            font-family: 'Noto Sans KR', sans-serif; 
+            background-color: #000; 
+            color: #dcdcdc; 
+        }
+
+        /* 배경 (키비주얼) */
+        .main-container {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.8)), url('image_55813b.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        .title-area { text-align: center; margin-bottom: 50px; }
+        .title-area h1 { font-size: 3rem; color: #fff; text-shadow: 2px 2px 10px #000; }
+
+        /* 3단 카드 레이아웃 */
+        .card-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .card {
+            background: url('https://www.transparenttextures.com/patterns/dark-matter.png'), rgba(20, 20, 20, 0.85);
+            border: 2px solid #5a4b3c;
+            border-radius: 5px;
+            padding: 40px 20px 20px;
+            width: calc(33.333% - 20px);
+            min-width: 320px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .badge {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: #111;
+            border: 2px solid #c9a050;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            color: #c9a050;
+            font-weight: bold;
+            box-shadow: 0 0 10px #c9a050;
+            z-index: 2;
+        }
+
+        .card h2 { font-size: 1.3rem; color: #fff; margin-bottom: 20px; text-align: center; font-weight: bold; }
+
+        .reward-img-box {
+            width: 100%;
+            height: 180px;
+            background-color: rgba(0,0,0,0.5);
+            border: 1px dashed #5a4b3c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .reward-img-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        .reward-desc { text-align: center; font-size: 0.9rem; line-height: 1.5; color: #bbb; margin-bottom: 20px; min-height: 40px; }
+
+        /* 공통 버튼 스타일 */
+        .btn-style {
+            padding: 12px 0;
+            background: #111;
+            color: #fff;
+            border: 1px solid #c9a050;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .btn-style:hover { background: #c9a050; color: #000; }
+
+        .market-buttons { width: 100%; display: flex; gap: 10px; margin-top: auto; }
+        .market-buttons button { flex: 1; @extend .btn-style; }
+
+        /* II. 휴대폰 입력 폼 영역 */
+        #form-area { width: 100%; display: flex; flex-direction: column; flex: 1; }
+        .phone-input-wrap { display: flex; width: 100%; margin-bottom: 15px; border: 1px solid #5a4b3c; border-radius: 4px; }
+        .phone-prefix { background: #111; padding: 12px 15px; color: #fff; font-weight: bold; border-right: 1px solid #5a4b3c; }
+        .phone-input-wrap input { flex: 1; background: #000; border: none; color: #fff; padding: 0 15px; outline: none; font-size: 1rem; width: 100%; }
+        
+        .agreements { width: 100%; font-size: 0.8rem; color: #888; margin-bottom: 15px; }
+        .agree-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .agree-row.all-agree { border-bottom: 1px solid #333; padding-bottom: 8px; margin-bottom: 12px; color: #c9a050; font-weight: bold; }
+        .agree-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+        .btn-submit {
+            width: 100%; padding: 15px; background: linear-gradient(180deg, #d4b46a, #a8813a); color: #000; border: none;
+            border-radius: 4px; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: auto;
+        }
+        .age-notice { font-size: 0.75rem; color: #666; text-align: center; margin-top: 10px; width: 100%; }
+
+        /* II. 사전등록 완료 영역 (초기 숨김) */
+        #complete-area { width: 100%; display: none; text-align: center; flex: 1; padding-top: 20px; }
+        .check-mark {
+            width: 60px; height: 60px; border-radius: 50%; border: 2px solid #c9a050; 
+            margin: 0 auto 20px; display: flex; justify-content: center; align-items: center;
+            font-size: 2rem; color: #c9a050; background: #111;
+        }
+        #complete-area h3 { font-size: 1.4rem; color: #fff; margin-bottom: 10px; line-height: 1.4; }
+        #complete-area p { color: #bbb; font-size: 0.95rem; margin-bottom: 30px; }
+        .consent-info { font-size: 0.8rem; color: #777; line-height: 1.6; border-top: 1px solid #333; padding-top: 15px; }
+
+        .community-buttons { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+        .community-buttons button { width: 100%; @extend .btn-style; border-color: #5a4b3c; }
+
+        /* 팝업 모달 스타일 */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85); align-items: center; justify-content: center; backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: url('https://www.transparenttextures.com/patterns/dark-matter.png'), #1a1a1a;
+            border: 2px solid #5a4b3c; border-radius: 8px; width: 90%; max-width: 650px;
+            padding: 40px; position: relative; box-shadow: 0 0 30px rgba(0,0,0,0.8); text-align: center;
+        }
+        .close-btn { position: absolute; top: 15px; right: 20px; color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-btn:hover { color: #fff; }
+        
+        .modal-header .check-mark { width: 50px; height: 50px; font-size: 1.5rem; position: absolute; top: -25px; left: 50%; transform: translateX(-50%); }
+        .modal-header p { color: #bbb; font-size: 1rem; margin-bottom: 10px; }
+        .modal-header h2 { color: #fff; font-size: 1.5rem; margin-bottom: 20px; }
+        .modal-reward { width: 100%; max-width: 300px; margin: 0 auto 20px; display: block; }
+        
+        .modal-divider { border-top: 1px solid #333; margin: 20px 0; position: relative; }
+        .modal-divider::after { content: "❖"; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #1a1a1a; padding: 0 10px; color: #5a4b3c; }
+
+        .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 20px; }
+        .qr-section, .market-section { flex: 1; text-align: left; }
+        .qr-section { display: flex; align-items: center; gap: 15px; border-right: 1px solid #333; padding-right: 20px; }
+        .qr-section img { width: 80px; height: 80px; border: 1px solid #fff; }
+        .qr-text { font-size: 0.9rem; color: #ccc; line-height: 1.4; }
+        
+        .market-section { display: flex; flex-direction: column; gap: 10px; }
+        .market-section button { padding: 10px; background: #000; border: 1px solid #5a4b3c; color: #fff; border-radius: 5px; cursor: pointer; }
+        
+        .modal-footer { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 5px; }
+        .modal-footer p { font-size: 0.9rem; color: #ccc; text-align: left; }
+        .modal-footer .buttons { display: flex; gap: 10px; }
+        .modal-footer button { padding: 8px 15px; background: #c9a050; border: none; color: #000; font-weight: bold; border-radius: 4px; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .modal-actions { flex-direction: column; }
+            .qr-section { border-right: none; border-bottom: 1px solid #333; padding-right: 0; padding-bottom: 15px; width: 100%; justify-content: center; }
+            .market-section { width: 100%; }
+            .modal-footer { flex-direction: column; gap: 15px; text-align: center; }
+            .modal-footer p { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="title-area">
+        <h1>내 이름은 MT</h1>
+    </div>
+
+    <div class="card-container">
+        
+        <!-- I. 마켓 사전등록 -->
+        <div class="card">
+            <div class="badge">I</div>
+            <h2>마켓 사전등록 하기</h2>
+            <div class="reward-img-box">
+                <img src="https://via.placeholder.com/200x150/222/c9a050?text=Market+Reward" alt="마켓 보상">
+            </div>
+            <p class="reward-desc">무한의 체력 회복제 & 무한의 귀환 주문서<br><br><span style="color:#c9a050; font-weight:bold;">스페셜 보상 받아가세요!</span></p>
+            <div class="market-buttons">
+                <button class="btn-style" onclick="window.open('#')">App Store</button>
+                <button class="btn-style" onclick="window.open('#')">Google Play</button>
+            </div>
+        </div>
+
+        <!-- II. 휴대폰 번호 입력 -->
+        <div class="card">
+            <div class="badge">II</div>
+            <h2>휴대폰 번호 입력하기</h2>
+            <div class="reward-img-box">
+                <img src="https://via.placeholder.com/200x150/222/c9a050?text=Phone+Reward" alt="휴대폰 보상">
+            </div>
+            <p class="reward-desc" style="margin-bottom: 10px;">1글자 레어 캐릭터명 응모권<br>초기화의 성수 & 성장 지원 선물상자</p>
+            
+            <!-- 입력 폼 영역 -->
+            <div id="form-area">
+                <div class="phone-input-wrap">
+                    <div class="phone-prefix">010</div>
+                    <input type="tel" id="phone" placeholder="휴대폰 번호 입력" maxlength="8">
+                </div>
+
+                <div class="agreements">
+                    <div class="agree-row all-agree">
+                        <label><input type="checkbox" id="agree_all" onchange="toggleAllAgree()"> 모두 동의합니다.</label>
+                    </div>
+                    <div class="agree-row">
+                        <label><input type="checkbox" class="agree-item" id="agree_age"> (필수) 만 19세 이상입니다.</label>
+                    </div>
+                    <div class="agree-row">
+                        <label><input type="checkbox" class="agree-item" id="agree_ad"> (필수) 광고성 정보 수신 동의</label>
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="submitReservation()">사전등록 하기</button>
+                <p class="age-notice">*본 이벤트는 만 19세 미만은 참여할 수 없습니다.</p>
+            </div>
+
+            <!-- 등록 완료 영역 (숨김) -->
+            <div id="complete-area">
+                <div class="check-mark">✔</div>
+                <h3>휴대폰 사전등록이<br><span style="color:#c9a050;">완료</span> 되었습니다.</h3>
+                <p>론칭까지 많은 기대 부탁드립니다.</p>
+                <div class="consent-info" id="consent-text">
+                    <!-- JS로 동의 문구 삽입됨 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- III. 커뮤니티 구독 -->
+        <div class="card">
+            <div class="badge">III</div>
+            <h2>공식 커뮤니티 가입 하기</h2>
+            <div class="reward-img-box">
+                <img src="https://via.placeholder.com/200x150/222/c9a050?text=Community+Reward" alt="커뮤니티 보상">
+            </div>
+            <p class="reward-desc">신의 은총 상자<br><br>특별 영상과 최신 소식을 확인하세요!</p>
+            <div class="community-buttons">
+                <button class="btn-style" onclick="window.open('#')">▶ 네이버 라운지 가입</button>
+                <button class="btn-style" onclick="window.open('#')">▶ 유튜브 채널 구독</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- 팝업 모달 -->
+<div id="popupModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        
+        <div class="modal-header">
+            <div class="check-mark">✔</div>
+            <p>휴대폰 번호 사전등록이 완료 되었습니다.</p>
+            <h2>마켓 사전등록 하고 <span style="color:#c9a050">특별 보상</span>까지 꼭 받아가세요!</h2>
+        </div>
+        
+        <img src="https://via.placeholder.com/400x150/222/c9a050?text=Market+Special+Reward" alt="스페셜 보상" class="modal-reward">
+        <p style="color:#bbb; font-size:0.9rem;">무한의 체력 회복제 & 무한의 귀환 주문서</p>
+
+        <div class="modal-divider"></div>
+
+        <div class="modal-actions">
+            <div class="qr-section">
+                <div class="qr-text"><span style="color:#c9a050;">QR 코드</span>를 찍고<br>모바일로 빠르게 참여해보세요!</div>
+                <img src="https://via.placeholder.com/80/ffffff/000000?text=QR" alt="QR Code">
+            </div>
+            <div style="color:#666; font-style:italic;">or</div>
+            <div class="market-section">
+                <button onclick="window.open('#')">App Store 에서 사전 주문하기</button>
+                <button onclick="window.open('#')">Google Play 사전등록하기</button>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <p>채널 구독하고<br><span style="color:#c9a050;">최신 소식</span>을 받아보세요!</p>
+            <div class="buttons">
+                <button onclick="window.open('#')">▶ 라운지 가입</button>
+                <button onclick="window.open('#')">▶ 유튜브 구독</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleAllAgree() {
+        const isChecked = document.getElementById('agree_all').checked;
+        const items = document.querySelectorAll('.agree-item');
+        items.forEach(item => item.checked = isChecked);
+    }
+
+    function submitReservation() {
+        const phone = document.getElementById('phone').value;
+        const agreeAge = document.getElementById('agree_age').checked;
+        const agreeAd = document.getElementById('agree_ad').checked;
+
+        if (phone.length < 7) {
+            alert('올바른 휴대폰 번호(7~8자리)를 입력해주세요.');
+            return;
+        }
+        if (!agreeAge || !agreeAd) {
+            alert('필수 동의 항목(만 19세 이상, 광고성 정보 수신)에 체크해주세요.');
+            return;
+        }
+
+        // 현재 날짜 구하기 (YYYY년 MM월 DD일)
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const dateStr = `${year}년 ${month}월 ${day}일`;
+
+        // II번 카드: 폼 숨기고 완료 화면 표시 및 정보 수신 동의 문구 업데이트
+        document.getElementById('consent-text').innerHTML = `[내 이름은 MT] ${dateStr}<br>내 이름은 MT 광고성 정보 수신 동의하셨습니다.`;
+        document.getElementById('form-area').style.display = 'none';
+        document.getElementById('complete-area').style.display = 'block';
+
+        // 팝업 모달 띄우기
+        document.getElementById('popupModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('popupModal').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
